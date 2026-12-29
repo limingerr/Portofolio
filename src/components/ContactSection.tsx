@@ -6,16 +6,36 @@ import { MagneticWrap } from "./MagneticButton";
 
 type FormStatus = "idle" | "loading" | "success" | "error";
 
+const FIELD_LIMITS = {
+  name: 100,
+  email: 254,
+  comment: 2000,
+} as const;
+
 export function ContactSection() {
   const [nama, setNama] = useState("");
   const [email, setEmail] = useState("");
   const [comment, setComment] = useState("");
+  const [website, setWebsite] = useState("");
   const [status, setStatus] = useState<FormStatus>("idle");
   const [errorMessage, setErrorMessage] = useState("");
+
+  const resetFields = () => {
+    setNama("");
+    setEmail("");
+    setComment("");
+    setWebsite("");
+  };
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorMessage("");
+
+    if (website.trim()) {
+      setStatus("success");
+      resetFields();
+      return;
+    }
 
     const trimmedName = nama.trim();
     const trimmedEmail = email.trim();
@@ -24,6 +44,18 @@ export function ContactSection() {
     if (!trimmedName || !trimmedEmail || !trimmedComment) {
       setStatus("error");
       setErrorMessage("Lengkapi nama, email, dan pesan sebelum mengirim.");
+      return;
+    }
+
+    if (
+      trimmedName.length > FIELD_LIMITS.name ||
+      trimmedEmail.length > FIELD_LIMITS.email ||
+      trimmedComment.length > FIELD_LIMITS.comment
+    ) {
+      setStatus("error");
+      setErrorMessage(
+        "Nama, email, atau pesan melebihi batas panjang yang diizinkan."
+      );
       return;
     }
 
@@ -48,9 +80,7 @@ export function ContactSection() {
       });
 
       setStatus("success");
-      setNama("");
-      setEmail("");
-      setComment("");
+      resetFields();
     } catch {
       setStatus("error");
       setErrorMessage(
@@ -126,8 +156,24 @@ export function ContactSection() {
           <form
             onSubmit={handleSubmit}
             noValidate
-            className="rounded-[16px] border border-line-strong bg-surface p-6 sm:p-8"
+            className="relative rounded-[16px] border border-line-strong bg-surface p-6 sm:p-8"
           >
+            <div
+              className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden"
+              aria-hidden="true"
+            >
+              <label htmlFor="contact-website">Website</label>
+              <input
+                id="contact-website"
+                name="website"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={website}
+                onChange={(e) => setWebsite(e.target.value)}
+              />
+            </div>
+
             {status === "success" && (
               <div
                 role="status"
@@ -163,6 +209,7 @@ export function ContactSection() {
                   type="text"
                   autoComplete="name"
                   required
+                  maxLength={FIELD_LIMITS.name}
                   value={nama}
                   onChange={(e) => setNama(e.target.value)}
                   placeholder="Nama Anda"
@@ -183,6 +230,7 @@ export function ContactSection() {
                   type="email"
                   autoComplete="email"
                   required
+                  maxLength={FIELD_LIMITS.email}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="email@domain.com"
@@ -202,6 +250,7 @@ export function ContactSection() {
                   name="comment"
                   rows={5}
                   required
+                  maxLength={FIELD_LIMITS.comment}
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
                   placeholder="Ceritakan singkat topik diskusi, proyek, atau kesempatan kolaborasi."

@@ -1,0 +1,252 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #0b0f14;
+  --bg-surface: #121923;
+  --bg-surface-2: #182230;
+  --ink-primary: #f1f5f9;
+  --ink-secondary: #a6b4c8;
+  --ink-muted: #8294ac;
+  --accent: #3b82f6;
+  --accent-solid: #2563eb;
+  --accent-solid-hover: #1d4ed8;
+  --accent-text: #60a5fa;
+  --accent-soft: rgba(59, 130, 246, 0.14);
+  --border-subtle: rgba(148, 163, 184, 0.18);
+  --border-strong: rgba(148, 163, 184, 0.34);
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --shadow-elevated: 0 24px 60px -24px rgba(2, 6, 23, 0.72);
+}
+
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-surface-2: var(--bg-surface-2);
+  --color-ink: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-accent: var(--accent);
+  --color-accent-solid: var(--accent-solid);
+  --color-accent-solid-hover: var(--accent-solid-hover);
+  --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+  --color-line: var(--border-subtle);
+  --color-line-strong: var(--border-strong);
+  --font-display: var(--font-bricolage), sans-serif;
+  --font-sans: var(--font-jakarta), sans-serif;
+  --font-mono: var(--font-ibm-mono), monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  overflow-x: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-jakarta), sans-serif;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+a[href],
+button:not(:disabled),
+summary,
+select:not(:disabled),
+label[for],
+[role="button"]:not([aria-disabled="true"]),
+[role="tab"]:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+
+button:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -100%;
+  z-index: 100;
+  padding: 0.75rem 1.1rem;
+  border-radius: var(--radius-sm);
+  background: var(--accent-solid);
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* Primary button directional sheen and tactile press */
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease,
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 80%
+  );
+  transform: translateX(-120%);
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-sheen:hover::after,
+.btn-sheen:focus-visible::after {
+  transform: translateX(120%);
+}
+
+.btn-sheen:active {
+  transform: scale(0.98);
+}
+
+/* 3D tilt container uses preserve-3d for layered depth without flattening on hover */
+.tilt-stage {
+  perspective: 1100px;
+}
+
+.tilt-plane {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.tilt-plane.is-interacting {
+  transition: transform 60ms linear;
+}
+
+.tilt-glare {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 260ms ease;
+  background: radial-gradient(
+    420px circle at var(--glare-x, 50%) var(--glare-y, 50%),
+    rgba(96, 165, 250, 0.16),
+    transparent 62%
+  );
+}
+
+.tilt-plane.is-interacting .tilt-glare {
+  opacity: 1;
+}
+
+/* Nav link bottom underline sweep */
+.nav-link-line {
+  position: relative;
+}
+
+.nav-link-line::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  background-color: var(--accent-text);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-link-line:hover::after,
+.nav-link-line:focus-visible::after,
+.nav-link-line[data-active="true"]::after {
+  transform: scaleX(1);
+}
+
+/* Living 3D ambient sway on hero stage (paused via toggle or reduced motion) */
+@keyframes hero-float-3d {
+  0%,
+  100% {
+    transform: perspective(1200px) rotateY(-4deg) rotateX(2deg) translateY(0px);
+  }
+  50% {
+    transform: perspective(1200px) rotateY(4deg) rotateX(-2deg) translateY(-8px);
+  }
+}
+
+.hero-3d-sway {
+  transform-style: preserve-3d;
+  animation: hero-float-3d 8.5s ease-in-out infinite;
+}
+
+html[data-motion="paused"] .hero-3d-sway {
+  animation: none;
+  transform: perspective(1200px) rotateY(0deg) rotateX(0deg) translateY(0px);
+}
+
+.depth-layer-back {
+  transform: translateZ(-32px);
+}
+
+.depth-layer-front {
+  transform: translateZ(42px);
+}
+
+.depth-layer-front-soft {
+  transform: translateZ(30px);
+}
+
+/* Modal backdrop */
+.modal-backdrop {
+  background-color: rgba(4, 7, 11, 0.84);
+  backdrop-filter: blur(8px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-sheen::after,
+  .tilt-glare {
+    display: none;
+  }
+
+  .hero-3d-sway {
+    animation: none;
+    transform: none !important;
+  }
+
+  .tilt-plane,
+  .btn-sheen,
+  .nav-link-line::after {
+    transition: none;
+    transform: none !important;
+  }
+}
